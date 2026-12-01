@@ -5,10 +5,10 @@ dynamic_components:
   - aerosol
   - atmosphere
   - land_surface
-  - ocean
   - sea_ice
 prescribed_components:
 omitted_components:
+  - ocean
   - atmospheric_chemistry
   - land_ice
   - ocean_biogeochemistry
@@ -16,12 +16,12 @@ description: >
   Regional Climate Models allow to reproduce medium scale atmospheric 
   phenomena on periods going from present time hindcast to scenarios for the 21st century.
   Atmosphere, aerosol, land surface and sea ice are grouped in one executable (ALADIN),
-  river routing (CTRIP), ocean (NEMOMED12); the models are coupled with OASIS3-MCT,
+  river routing (CTRIP); the models are coupled with OASIS3-MCT,
   the outputs are managed by XIOS. Each version of CNRM-ALADIN uses the last versions of
   ALADIN and CTRIP available at a given time. This simulation nickname is ALDERA4 as this is the 4th generation of the
   ALDERA dataset that is a well-known dataset produced at CNRM. This dataset is considered as a poor-man regional reanalysis
-  for Mediterranean area. It can used to replace observations when missing and suitable. In particular it is used as a air-sea forcings
-  for long-term Mediterranean Sea model runs.
+  for Mediterranean area. It can used to replace observations when missing and suitable. It is sometimes called a poor-man reanalysis. In particular it is used as a air-sea forcings
+  for long-term Mediterranean Sea model runs.  Note that, contrary to the other Med-CORDEX simulations, this run is not coupled with the ocean and therefore does not belong to the Med-CORDEX-CMIP6 Baseline runs.
 calendar: standard # inherited|standard|365_day|360_day
 release_year: 2023
 references:
@@ -33,8 +33,8 @@ references:
 label: CNRM-ALADIN64M1-SN
 label_extended: CNRM-ALADIN regional climate model, version 6.4 M1 (Med-CORDEX domain) with spectral nudging
 parent:
-  name: CNRM-ALADIN64M1-1
-  description: CNRM-RCSM6B differs from its parent (CNRM-RCSM6) mainly in ...
+  name: CNRM-ALADIN64M1-SN
+  description: CNRM-ALADIN64M1-SN differs from its family (CNRM-ALADIN) mainly in (1) covering the Mediterranean domain (extended Med-CORDEX), (2) the use of spectral nudging (SN in the name) to ensure a good large-scale consistency with the ERA5 reanalysis, (3) the Earth system approach with the in-line representation of interactive vegetation, lakes, underground waters, coupled rivers and interactive aerosols. However  and cities are not fully represented and (4) a specific expert tuning strategy to adapt the model to the Mediterranean climate representation (M1 in the naming means version 1 of the Mediterranean tuning).  
   references:
     - citation: Nabat et al. (2020)
       doi: https://doi.org/10.5194/acp-20-8315-2020
@@ -215,72 +215,6 @@ aerosol:
   optical_radiative_properties: look-up tables (Nabat et al. 2020)
   dataset: None
 
-ocean:
-  component: ocean
-  name: NEMOMED12 v3.6
-  family: NEMO
-  description: Regional version on the Mediterranean Sea of NEMOv3.6
-  references:
-    - citation: Beuvier et al. (2012)
-      doi:
-    - citation: Hamon et al. (2016)
-      doi:
-    - citation: Waldman et al. (2018)
-      doi:
-    - citation: Sevault (2024)
-      doi:
-  code_base:
-  native_horizontal_grid:
-    description: ORCA tripolar grid
-    grid: tripolar
-    grid_mapping: latitude_longitude
-    region: limited_area
-    temporal_refinement: static
-    arrangement: arakawa_c # check
-    resolution_range_km:  
-    mean_resolution_km:  
-    horizontal_units: degree
-    n_cells: 567x264
-  native_vertical_grid:
-    description: >
-      75 vertical levels using a vertical z-coordinate with partial step bathymetry
-      formulation (Barnier et al., 2006), from 1m to 135m
-    coordinate: ocean_sigma_z_coordinate # check
-    n_z: 75
-    vertical_units: m
-  # non-EMD
-  time_step_s: 720
-  feature_representation:
-    - name: red_sea
-      representation: none
-    - name: black_sea
-      representation: prescribed
-      input: e_p_r_budget
-    - name: rivers
-      representation: coupled
-      description: Coupled river input except for the Nile river
-    - name: nile_river
-      representation: prescribed
-      input: climatological_seasonal_cycle
-      description: >
-        A climatological seasonal cycle is applied, with a yearly average of 444 m3 s-1
-        (Erika Coppola, Med-CORDEX community,
-        https://www.medcordex.eu/Med-CORDEX-2 baseline-runs protocol.pdf)
-  lateral_boundary_condition:
-    buffer_zone: false
-    open_boundary_condition: true
-    dataset: forcing GCM
-    unbiased_dataset: "True, with ORAS5"
-  physics:
-    equation_of_seawater: TEOS10 (IOC et al., 2010)
-    advection: TVD for tracers, EEN for momentum
-    lateral_physics:
-    vertical_physics:
-  tidal_forcing: "False, enhancement of the bottom friction (Beuvier et al., 2012)"
-  chlorophyll_concentration: "3D climatology (Zhang et al. 2024, accepted)"
-  wave_representation: false
-  tide_representation: false
-
 sea_ice:
   component: sea_ice
   name: GELATO 1D
@@ -292,7 +226,6 @@ sea_ice:
   code_base:
   coupled_with:
     - atmosphere
-    - ocean
   # non-EMD
   time_step_s: *atmosphere-tstep
   dynamics:
@@ -322,7 +255,7 @@ or even simpler if the image is already available online (no need to upload anyt
 
 Further information:
 
- * [CNRM-RCSM at umr-cnrm.fr](https://www.umr-cnrm.fr/spip.php?article1098)
+ * [CNRM-ALADIN](https://cnrm.sedoo.fr/cnrm-aladin/)
  * [List of Med-CORDEX simulations with {{ page.name }}](https://wcrp-cordex.github.io/simulation-status/CMIP6_downscaling_plans.html?search=med-12%20{{ page.name }})
 
 {% include toc %}
@@ -364,20 +297,10 @@ Energy and water balances are calculated separately on each patch."
 Fully interactive: Sea salt, Desert Dust; Interactive + CMIP6 emission: Black Carbon, Organic Matter, Sulfate, Nitrate, Ammonium; CMIP6 dataset: Evolving Monthly AOD for Volcanic.
 Emissions: Natural (sea-salt and dust) emissions are dynamic (fully interactive). Fossil-fuel and biomass burning CMIP6 inventories are used for sulphate precursors, black carbon and organic matter.
 
-## Ocean
-{% include resolution-summary.html component="ocean" %}
-
-{{ page.ocean.description }}
-
-SSTs outside the ocean model are daily interpolated from GCM monthly dataset.
-
-{% include further-info-footer.html component="ocean" %}
-
 ## Spin-up strategy
 
-The different components have been spun up independently. The ocean component ... 
+The different components have been spun up independently. The atmosphere-land-aerosol have been spun up for 2 years. The underground waters for much more.
 
 ## Model tuning
 
-For the atmosphere, a machine-learning based approach called "history matching", adaptation to RCM of the approach described in [Hourdin et al. (2021)](https://doi.org/10.1029/2020MS002225) and [Couvreux et al. (2021)](https://doi.org/10.1029/2020MS002217).
-No tuning for the river routing model.
+An expert tuning (try and error) has been adopted targeting to improve the long-term representation of the water and heat budget terms of the Mediterranean Sea. The goal is to make a good dataset to drive ocean regional climate models of the Mediterranean Sea.
